@@ -51,7 +51,7 @@ export const UseCasesSection = ({ useCases, onUseCaseChange }: UseCasesSectionPr
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">MeviSense</CardTitle>
+        <CardTitle className="text-xl">Fill in your inputs to calculate ROI</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {Object.entries(groupedUseCases).map(([packageName, cases]) => {

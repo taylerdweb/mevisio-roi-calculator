@@ -7,24 +7,27 @@ import { UseCasesSection } from "@/components/UseCasesSection";
 import { ResultsSection } from "@/components/ResultsSection";
 import { CalculationsBreakdown } from "@/components/CalculationsBreakdown";
 import { ExportSection } from "@/components/ExportSection";
+import { useFxRates } from "@/hooks/useFxRates";
 import mevisioLogo from "@/assets/mevisio-logo.png";
 
 const Index = () => {
+  const { rates, loading: ratesLoading } = useFxRates();
+  
   const [inputs, setInputs] = useState<ROIInputs>({
-    currency: "EUR",
-    numberOfUsers: 1,
-    adoptionRate: 70,
-    hourlyRate: 600,
-    workingDaysPerYear: 220,
-    licenseCostPerUserPerMonth: 350,
-    trainingCostPerUser: 1200,
-    implementationCost: 0,
-    discountRate: 8,
+    currency: "SEK",
+    numberOfUsers: "1",
+    adoptionRate: "70",
+    hourlyRate: "600",
+    workingDaysPerYear: "220",
+    licenseCostPerUserPerMonth: "350",
+    trainingCostPerUser: "1200",
+    implementationCost: "0",
+    discountRate: "8",
   });
 
   const [useCases, setUseCases] = useState<UseCase[]>(defaultUseCases);
 
-  const handleInputChange = (field: keyof ROIInputs, value: number | string) => {
+  const handleInputChange = (field: keyof ROIInputs, value: string) => {
     setInputs((prev) => ({
       ...prev,
       [field]: value,
@@ -34,7 +37,7 @@ const Index = () => {
   const handleUseCaseChange = (
     id: string,
     field: keyof UseCase,
-    value: boolean | number
+    value: boolean | string
   ) => {
     setUseCases((prev) =>
       prev.map((uc) =>
@@ -69,18 +72,19 @@ const Index = () => {
       </header> */}
 
       <main className="container mx-auto px-4 py-8 space-y-8">
-        <InputsSection inputs={inputs} onInputChange={handleInputChange} />
+        <InputsSection inputs={inputs} onInputChange={handleInputChange} rates={rates} />
         <UseCasesSection
           useCases={useCases}
           onUseCaseChange={handleUseCaseChange}
         />
-        <ResultsSection results={results} currency={inputs.currency} />
-        <ExportSection inputs={inputs} results={results} useCases={useCases} />
+        <ResultsSection results={results} currency={inputs.currency} rates={rates} />
+        <ExportSection inputs={inputs} results={results} useCases={useCases} rates={rates} />
         {/* <div id="calculations">
           <CalculationsBreakdown 
             inputs={inputs} 
             results={results} 
-            useCases={useCases} 
+            useCases={useCases}
+            rates={rates}
           />
         </div> */}
       </main>

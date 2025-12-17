@@ -3,13 +3,79 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Rates } from "@/utils/fx";
+import { convertFromSEK, convertToSEK, Currency } from "@/utils/fx";
+import { sanitizeIntInput, toNumber } from "@/utils/inputHelpers";
 
 interface InputsSectionProps {
   inputs: ROIInputs;
-  onInputChange: (field: keyof ROIInputs, value: number | string) => void;
+  onInputChange: (field: keyof ROIInputs, value: string) => void;
+  rates: Rates;
 }
 
-export const InputsSection = ({ inputs, onInputChange }: InputsSectionProps) => {
+export const InputsSection = ({ inputs, onInputChange, rates }: InputsSectionProps) => {
+  const currency = inputs.currency as Currency;
+  
+  // Money fields that need currency conversion
+  const moneyFields: Array<keyof ROIInputs> = [
+    "hourlyRate",
+    "licenseCostPerUserPerMonth",
+    "trainingCostPerUser",
+    "implementationCost",
+  ];
+
+  // Get display value for money fields (convert from SEK to selected currency)
+  const getDisplayValue = (field: keyof ROIInputs): string => {
+    const sekValueStr = inputs[field];
+    
+    // If empty, return empty string (user cleared the field)
+    if (sekValueStr === "") {
+      return "";
+    }
+    
+    // Non-money fields return as-is
+    if (!moneyFields.includes(field)) {
+      return sekValueStr;
+    }
+    
+    // For money fields, if SEK currency, return as-is
+    if (currency === "SEK") {
+      return sekValueStr;
+    }
+    
+    // Convert from SEK to selected currency
+    const sekValue = toNumber(sekValueStr);
+    const converted = convertFromSEK(sekValue, currency, rates);
+    return converted.toString();
+  };
+
+  // Handle input change for money fields (convert from selected currency to SEK)
+  const handleMoneyInputChange = (field: keyof ROIInputs, rawValue: string) => {
+    const sanitized = sanitizeIntInput(rawValue);
+    
+    if (!moneyFields.includes(field)) {
+      onInputChange(field, sanitized);
+      return;
+    }
+    
+    // If empty, store empty string
+    if (sanitized === "") {
+      onInputChange(field, "");
+      return;
+    }
+    
+    // Convert from selected currency to SEK before storing
+    const numValue = toNumber(sanitized);
+    const sekValue = convertToSEK(numValue, currency, rates);
+    onInputChange(field, sekValue.toString());
+  };
+
+  // Handle regular numeric input change
+  const handleNumericInputChange = (field: keyof ROIInputs, rawValue: string) => {
+    const sanitized = sanitizeIntInput(rawValue);
+    onInputChange(field, sanitized);
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -38,10 +104,10 @@ export const InputsSection = ({ inputs, onInputChange }: InputsSectionProps) => 
             <Label htmlFor="numberOfUsers">Number of Employees</Label>
             <Input
               id="numberOfUsers"
-              type="number"
-              min="1"
+              type="text"
+              inputMode="numeric"
               value={inputs.numberOfUsers}
-              onChange={(e) => onInputChange("numberOfUsers", parseInt(e.target.value) || 0)}
+              onChange={(e) => handleNumericInputChange("numberOfUsers", e.target.value)}
             />
           </div>
 
@@ -49,11 +115,10 @@ export const InputsSection = ({ inputs, onInputChange }: InputsSectionProps) => 
             <Label htmlFor="adoptionRate">Adoption Rate (%)</Label>
             <Input
               id="adoptionRate"
-              type="number"
-              min="0"
-              max="100"
+              type="text"
+              inputMode="numeric"
               value={inputs.adoptionRate}
-              onChange={(e) => onInputChange("adoptionRate", parseInt(e.target.value) || 0)}
+              onChange={(e) => handleNumericInputChange("adoptionRate", e.target.value)}
             />
           </div>
 
@@ -61,10 +126,10 @@ export const InputsSection = ({ inputs, onInputChange }: InputsSectionProps) => 
             <Label htmlFor="hourlyRate">Avg. Fully Loaded Hourly Cost</Label>
             <Input
               id="hourlyRate"
-              type="number"
-              min="0"
-              value={inputs.hourlyRate}
-              onChange={(e) => onInputChange("hourlyRate", parseInt(e.target.value) || 0)}
+              type="text"
+              inputMode="numeric"
+              value={getDisplayValue("hourlyRate")}
+              onChange={(e) => handleMoneyInputChange("hourlyRate", e.target.value)}
             />
           </div>
 
@@ -72,10 +137,10 @@ export const InputsSection = ({ inputs, onInputChange }: InputsSectionProps) => 
             <Label htmlFor="workingDaysPerYear">Working Days per Year</Label>
             <Input
               id="workingDaysPerYear"
-              type="number"
-              min="0"
+              type="text"
+              inputMode="numeric"
               value={inputs.workingDaysPerYear}
-              onChange={(e) => onInputChange("workingDaysPerYear", parseInt(e.target.value) || 0)}
+              onChange={(e) => handleNumericInputChange("workingDaysPerYear", e.target.value)}
             />
           </div>
 
@@ -83,10 +148,10 @@ export const InputsSection = ({ inputs, onInputChange }: InputsSectionProps) => 
             <Label htmlFor="licenseCostPerUserPerMonth">License Cost per User / Month</Label>
             <Input
               id="licenseCostPerUserPerMonth"
-              type="number"
-              min="0"
-              value={inputs.licenseCostPerUserPerMonth}
-              onChange={(e) => onInputChange("licenseCostPerUserPerMonth", parseInt(e.target.value) || 0)}
+              type="text"
+              inputMode="numeric"
+              value={getDisplayValue("licenseCostPerUserPerMonth")}
+              onChange={(e) => handleMoneyInputChange("licenseCostPerUserPerMonth", e.target.value)}
             />
           </div>
 
@@ -94,10 +159,10 @@ export const InputsSection = ({ inputs, onInputChange }: InputsSectionProps) => 
             <Label htmlFor="trainingCostPerUser">Training Cost per User (one-time)</Label>
             <Input
               id="trainingCostPerUser"
-              type="number"
-              min="0"
-              value={inputs.trainingCostPerUser}
-              onChange={(e) => onInputChange("trainingCostPerUser", parseInt(e.target.value) || 0)}
+              type="text"
+              inputMode="numeric"
+              value={getDisplayValue("trainingCostPerUser")}
+              onChange={(e) => handleMoneyInputChange("trainingCostPerUser", e.target.value)}
             />
           </div>
 
@@ -105,10 +170,10 @@ export const InputsSection = ({ inputs, onInputChange }: InputsSectionProps) => 
             <Label htmlFor="implementationCost">Implementation Cost (one-time)</Label>
             <Input
               id="implementationCost"
-              type="number"
-              min="0"
-              value={inputs.implementationCost}
-              onChange={(e) => onInputChange("implementationCost", parseInt(e.target.value) || 0)}
+              type="text"
+              inputMode="numeric"
+              value={getDisplayValue("implementationCost")}
+              onChange={(e) => handleMoneyInputChange("implementationCost", e.target.value)}
             />
           </div>
         </div>

@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { sanitizeIntInput } from "@/utils/inputHelpers";
 
 interface UseCasesSectionProps {
   useCases: UseCase[];
-  onUseCaseChange: (id: string, field: keyof UseCase, value: boolean | number) => void;
+  onUseCaseChange: (id: string, field: keyof UseCase, value: boolean | string) => void;
 }
 
 export const UseCasesSection = ({ useCases, onUseCaseChange }: UseCasesSectionProps) => {
@@ -108,14 +109,14 @@ export const UseCasesSection = ({ useCases, onUseCaseChange }: UseCasesSectionPr
                                 Time saved per user / day (min)
                               </Label>
                               <Input
-                                type="number"
-                                min="0"
+                                type="text"
+                                inputMode="numeric"
                                 value={useCase.timeSavedPerDay}
                                 onChange={(e) =>
                                   onUseCaseChange(
                                     useCase.id,
                                     "timeSavedPerDay",
-                                    parseInt(e.target.value) || 0
+                                    sanitizeIntInput(e.target.value)
                                   )
                                 }
                                 disabled={!useCase.selected}
@@ -127,15 +128,14 @@ export const UseCasesSection = ({ useCases, onUseCaseChange }: UseCasesSectionPr
                                 Share of users affected (%)
                               </Label>
                               <Input
-                                type="number"
-                                min="0"
-                                max="100"
+                                type="text"
+                                inputMode="numeric"
                                 value={useCase.shareOfUsers}
                                 onChange={(e) =>
                                   onUseCaseChange(
                                     useCase.id,
                                     "shareOfUsers",
-                                    parseInt(e.target.value) || 0
+                                    sanitizeIntInput(e.target.value)
                                   )
                                 }
                                 disabled={!useCase.selected}

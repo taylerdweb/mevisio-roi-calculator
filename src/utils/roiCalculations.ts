@@ -1,4 +1,5 @@
 import { ROIInputs, UseCase, UseCaseSavings, ROIResults } from "@/types/roi";
+import { toNumber } from "./inputHelpers";
 
 export const calculateUseCaseSavings = (
   useCase: UseCase,
@@ -15,10 +16,17 @@ export const calculateUseCaseSavings = (
     };
   }
 
-  const usersAffected = inputs.numberOfUsers * (useCase.shareOfUsers / 100) * (inputs.adoptionRate / 100);
-  const minutesSavedPerDay = useCase.timeSavedPerDay;
-  const hoursSavedPerYear = (usersAffected * minutesSavedPerDay * inputs.workingDaysPerYear) / 60;
-  const annualValue = hoursSavedPerYear * inputs.hourlyRate;
+  const numberOfUsers = toNumber(inputs.numberOfUsers);
+  const adoptionRate = toNumber(inputs.adoptionRate);
+  const workingDaysPerYear = toNumber(inputs.workingDaysPerYear);
+  const hourlyRate = toNumber(inputs.hourlyRate);
+  const timeSavedPerDay = toNumber(useCase.timeSavedPerDay);
+  const shareOfUsers = toNumber(useCase.shareOfUsers);
+
+  const usersAffected = numberOfUsers * (shareOfUsers / 100) * (adoptionRate / 100);
+  const minutesSavedPerDay = timeSavedPerDay;
+  const hoursSavedPerYear = (usersAffected * minutesSavedPerDay * workingDaysPerYear) / 60;
+  const annualValue = hoursSavedPerYear * hourlyRate;
 
   return {
     useCase: useCase.name,
@@ -41,12 +49,17 @@ export const calculateROI = (
     0
   );
 
-  const annualLicenseCosts = inputs.numberOfUsers * inputs.licenseCostPerUserPerMonth * 12;
+  const numberOfUsers = toNumber(inputs.numberOfUsers);
+  const licenseCostPerUserPerMonth = toNumber(inputs.licenseCostPerUserPerMonth);
+  const trainingCostPerUser = toNumber(inputs.trainingCostPerUser);
+  const implementationCost = toNumber(inputs.implementationCost);
+
+  const annualLicenseCosts = numberOfUsers * licenseCostPerUserPerMonth * 12;
   const totalAnnualCosts = annualLicenseCosts;
 
   const oneTimeCosts = 
-    inputs.numberOfUsers * inputs.trainingCostPerUser + 
-    inputs.implementationCost;
+    numberOfUsers * trainingCostPerUser + 
+    implementationCost;
 
   const firstYearCosts = totalAnnualCosts + oneTimeCosts;
   const netBenefitYear1 = totalAnnualSavings - firstYearCosts;

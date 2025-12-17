@@ -3,20 +3,22 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Download, FileText, Printer } from "lucide-react";
 import { ROIInputs, ROIResults, UseCase } from "@/types/roi";
 import { generatePDF } from "@/utils/pdfExport";
+import { Rates } from "@/utils/fx";
 
 interface ExportSectionProps {
   inputs: ROIInputs;
   results: ROIResults;
   useCases: UseCase[];
+  rates: Rates;
 }
 
-export const ExportSection = ({ inputs, results, useCases }: ExportSectionProps) => {
+export const ExportSection = ({ inputs, results, useCases, rates }: ExportSectionProps) => {
   const handlePrintExport = () => {
     window.print();
   };
 
   const handlePDFExport = async () => {
-    await generatePDF(inputs, results, useCases);
+    await generatePDF(inputs, results, useCases, rates);
   };
 
   return (

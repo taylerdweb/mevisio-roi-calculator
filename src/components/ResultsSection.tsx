@@ -2,13 +2,23 @@ import { ROIResults } from "@/types/roi";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/utils/roiCalculations";
 import { TrendingUp, DollarSign, Calendar, Percent } from "lucide-react";
+import { Rates } from "@/utils/fx";
+import { convertFromSEK, Currency } from "@/utils/fx";
 
 interface ResultsSectionProps {
   results: ROIResults;
   currency: string;
+  rates: Rates;
 }
 
-export const ResultsSection = ({ results, currency }: ResultsSectionProps) => {
+export const ResultsSection = ({ results, currency, rates }: ResultsSectionProps) => {
+  const currencyType = currency as Currency;
+  
+  // Convert money values from SEK to selected currency for display
+  const convertMoney = (amountSEK: number): number => {
+    return convertFromSEK(amountSEK, currencyType, rates);
+  };
+
   const formatNumber = (value: number) => {
     return Math.round(value).toLocaleString();
   };
@@ -55,13 +65,13 @@ export const ResultsSection = ({ results, currency }: ResultsSectionProps) => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard
               title="Total Annual Savings"
-              value={formatCurrency(results.totalAnnualSavings, currency)}
+              value={formatCurrency(convertMoney(results.totalAnnualSavings), currency)}
               icon={TrendingUp}
               variant="success"
             />
             <StatCard
               title="Year 1 Net Benefit"
-              value={formatCurrency(results.netBenefitYear1, currency)}
+              value={formatCurrency(convertMoney(results.netBenefitYear1), currency)}
               icon={DollarSign}
               variant="primary"
             />
@@ -90,19 +100,19 @@ export const ResultsSection = ({ results, currency }: ResultsSectionProps) => {
             <div className="flex justify-between items-center py-2 border-b">
               <span className="text-sm text-muted-foreground">First Year Costs</span>
               <span className="font-semibold">
-                {formatCurrency(results.firstYearCosts, currency)}
+                {formatCurrency(convertMoney(results.firstYearCosts), currency)}
               </span>
             </div>
             <div className="flex justify-between items-center py-2 border-b">
               <span className="text-sm text-muted-foreground">Annual License Costs</span>
               <span className="font-semibold">
-                {formatCurrency(results.totalAnnualCosts, currency)}
+                {formatCurrency(convertMoney(results.totalAnnualCosts), currency)}
               </span>
             </div>
             <div className="flex justify-between items-center py-2">
               <span className="text-sm text-muted-foreground">Ongoing Net Benefit (per year)</span>
               <span className="font-semibold text-success">
-                {formatCurrency(results.netBenefitOngoing, currency)}
+                {formatCurrency(convertMoney(results.netBenefitOngoing), currency)}
               </span>
             </div>
           </CardContent>

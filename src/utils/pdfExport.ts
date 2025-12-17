@@ -2,12 +2,22 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { ROIInputs, ROIResults, UseCase } from "@/types/roi";
 import { calculateUseCaseSavings, formatCurrency } from "./roiCalculations";
+import { Rates } from "./fx";
+import { convertFromSEK, Currency } from "./fx";
+import { toNumber } from "./inputHelpers";
 
 export const generatePDF = async (
   inputs: ROIInputs,
   results: ROIResults,
-  useCases: UseCase[]
+  useCases: UseCase[],
+  rates: Rates
 ) => {
+  const currency = inputs.currency as Currency;
+  
+  // Convert money values from SEK to selected currency for display
+  const convertMoney = (amountSEK: number): number => {
+    return convertFromSEK(amountSEK, currency, rates);
+  };
   const pdf = new jsPDF("p", "mm", "a4");
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
@@ -34,8 +44,8 @@ export const generatePDF = async (
 
   pdf.setFontSize(10);
   const summaryData = [
-    ["Total Annual Savings", formatCurrency(results.totalAnnualSavings, inputs.currency)],
-    ["First Year Net Benefit", formatCurrency(results.netBenefitYear1, inputs.currency)],
+    ["Total Annual Savings", formatCurrency(convertMoney(results.totalAnnualSavings), inputs.currency)],
+    ["First Year Net Benefit", formatCurrency(convertMoney(results.netBenefitYear1), inputs.currency)],
     ["Payback Period", `${results.paybackMonths.toFixed(1)} months`],
     ["Year 1 ROI", `${results.roiYear1.toFixed(1)}%`],
     ["3-Year ROI", `${results.roiYear3.toFixed(1)}%`],
@@ -64,13 +74,13 @@ export const generatePDF = async (
 
   pdf.setFontSize(10);
   const assumptions = [
-    ["Number of Users", inputs.numberOfUsers.toString()],
+    ["Number of Users", inputs.numberOfUsers],
     ["Adoption Rate", `${inputs.adoptionRate}%`],
-    ["Hourly Rate", formatCurrency(inputs.hourlyRate, inputs.currency)],
-    ["Working Days per Year", inputs.workingDaysPerYear.toString()],
-    ["License Cost per User/Month", formatCurrency(inputs.licenseCostPerUserPerMonth, inputs.currency)],
-    ["Training Cost per User", formatCurrency(inputs.trainingCostPerUser, inputs.currency)],
-    ["Implementation Cost", formatCurrency(inputs.implementationCost, inputs.currency)],
+    ["Hourly Rate", formatCurrency(convertMoney(toNumber(inputs.hourlyRate)), inputs.currency)],
+    ["Working Days per Year", inputs.workingDaysPerYear],
+    ["License Cost per User/Month", formatCurrency(convertMoney(toNumber(inputs.licenseCostPerUserPerMonth)), inputs.currency)],
+    ["Training Cost per User", formatCurrency(convertMoney(toNumber(inputs.trainingCostPerUser)), inputs.currency)],
+    ["Implementation Cost", formatCurrency(convertMoney(toNumber(inputs.implementationCost)), inputs.currency)],
   ];
 
   assumptions.forEach(([label, value]) => {
@@ -117,14 +127,14 @@ export const generatePDF = async (
     pdf.text(Math.round(saving.usersAffected).toString(), margin + 70, yPosition);
     pdf.text(saving.minutesSavedPerDay.toString(), margin + 95, yPosition);
     pdf.text(Math.round(saving.hoursSavedPerYear).toString(), margin + 120, yPosition);
-    pdf.text(formatCurrency(saving.annualValue, inputs.currency), margin + 150, yPosition);
+    pdf.text(formatCurrency(convertMoney(saving.annualValue), inputs.currency), margin + 150, yPosition);
     yPosition += 7;
   });
 
   yPosition += 5;
   pdf.setFont("helvetica", "bold");
   pdf.text("Total Annual Savings", margin, yPosition);
-  pdf.text(formatCurrency(results.totalAnnualSavings, inputs.currency), margin + 150, yPosition);
+  pdf.text(formatCurrency(convertMoney(results.totalAnnualSavings), inputs.currency), margin + 150, yPosition);
 
   // Cost Breakdown
   yPosition += 15;
@@ -140,10 +150,10 @@ export const generatePDF = async (
   pdf.setFontSize(10);
   pdf.setFont("helvetica", "normal");
   const costs = [
-    ["Annual License Costs", formatCurrency(results.totalAnnualCosts, inputs.currency)],
-    ["Training Costs (One-time)", formatCurrency(inputs.numberOfUsers * inputs.trainingCostPerUser, inputs.currency)],
-    ["Implementation Cost (One-time)", formatCurrency(inputs.implementationCost, inputs.currency)],
-    ["First Year Total Costs", formatCurrency(results.firstYearCosts, inputs.currency)],
+    ["Annual License Costs", formatCurrency(convertMoney(results.totalAnnualCosts), inputs.currency)],
+    ["Training Costs (One-time)", formatCurrency(convertMoney(toNumber(inputs.numberOfUsers) * toNumber(inputs.trainingCostPerUser)), inputs.currency)],
+    ["Implementation Cost (One-time)", formatCurrency(convertMoney(toNumber(inputs.implementationCost)), inputs.currency)],
+    ["First Year Total Costs", formatCurrency(convertMoney(results.firstYearCosts), inputs.currency)],
   ];
 
   costs.forEach(([label, value]) => {

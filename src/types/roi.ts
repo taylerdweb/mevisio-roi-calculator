@@ -3,21 +3,21 @@ export interface UseCase {
   name: string;
   package: string;
   description: string;
-  timeSavedPerDay: number;
-  shareOfUsers: number;
+  timeSavedPerDay: string;
+  shareOfUsers: string;
   selected: boolean;
 }
 
 export interface ROIInputs {
   currency: string;
-  numberOfUsers: number;
-  adoptionRate: number;
-  hourlyRate: number;
-  workingDaysPerYear: number;
-  licenseCostPerUserPerMonth: number;
-  trainingCostPerUser: number;
-  implementationCost: number;
-  discountRate: number;
+  numberOfUsers: string;
+  adoptionRate: string;
+  hourlyRate: string;
+  workingDaysPerYear: string;
+  licenseCostPerUserPerMonth: string;
+  trainingCostPerUser: string;
+  implementationCost: string;
+  discountRate: string;
 }
 
 export interface UseCaseSavings {

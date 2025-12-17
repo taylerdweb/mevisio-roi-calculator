@@ -2,18 +2,39 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ROIInputs, ROIResults, UseCase } from "@/types/roi";
 import { calculateUseCaseSavings, formatCurrency } from "@/utils/roiCalculations";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Rates } from "@/utils/fx";
+import { convertFromSEK, Currency } from "@/utils/fx";
+import { toNumber } from "@/utils/inputHelpers";
 
 interface CalculationsBreakdownProps {
   inputs: ROIInputs;
   results: ROIResults;
   useCases: UseCase[];
+  rates: Rates;
 }
 
 export const CalculationsBreakdown = ({
   inputs,
   results,
   useCases,
+  rates,
 }: CalculationsBreakdownProps) => {
+  const currency = inputs.currency as Currency;
+  
+  // Convert money values from SEK to selected currency for display
+  const convertMoney = (amountSEK: number): number => {
+    return convertFromSEK(amountSEK, currency, rates);
+  };
+
+  // Convert money string from SEK to selected currency for display
+  const convertMoneyString = (amountSEKStr: string): number => {
+    if (amountSEKStr === "") {
+      return 0;
+    }
+    const amountSEK = toNumber(amountSEKStr);
+    return convertMoney(amountSEK);
+  };
+  
   const selectedUseCases = useCases.filter(uc => uc.selected);
   const useCaseSavings = selectedUseCases.map(uc => calculateUseCaseSavings(uc, inputs));
 
@@ -37,7 +58,7 @@ export const CalculationsBreakdown = ({
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">Hourly Rate</TableCell>
-                <TableCell className="text-right">{formatCurrency(inputs.hourlyRate, inputs.currency)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(convertMoneyString(inputs.hourlyRate), inputs.currency)}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">Working Days per Year</TableCell>
@@ -45,15 +66,15 @@ export const CalculationsBreakdown = ({
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">License Cost per User per Month</TableCell>
-                <TableCell className="text-right">{formatCurrency(inputs.licenseCostPerUserPerMonth, inputs.currency)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(convertMoneyString(inputs.licenseCostPerUserPerMonth), inputs.currency)}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">Training Cost per User</TableCell>
-                <TableCell className="text-right">{formatCurrency(inputs.trainingCostPerUser, inputs.currency)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(convertMoneyString(inputs.trainingCostPerUser), inputs.currency)}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">Implementation Cost</TableCell>
-                <TableCell className="text-right">{formatCurrency(inputs.implementationCost, inputs.currency)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(convertMoneyString(inputs.implementationCost), inputs.currency)}</TableCell>
               </TableRow>
             </TableBody>
           </Table>
@@ -83,12 +104,12 @@ export const CalculationsBreakdown = ({
                   <TableCell className="text-right">{Math.round(saving.usersAffected)}</TableCell>
                   <TableCell className="text-right">{saving.minutesSavedPerDay}</TableCell>
                   <TableCell className="text-right">{Math.round(saving.hoursSavedPerYear)}</TableCell>
-                  <TableCell className="text-right">{formatCurrency(saving.annualValue, inputs.currency)}</TableCell>
+                  <TableCell className="text-right">{formatCurrency(convertMoney(saving.annualValue), inputs.currency)}</TableCell>
                 </TableRow>
               ))}
               <TableRow className="font-bold bg-muted/50">
                 <TableCell colSpan={4}>Total Annual Savings</TableCell>
-                <TableCell className="text-right">{formatCurrency(results.totalAnnualSavings, inputs.currency)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(convertMoney(results.totalAnnualSavings), inputs.currency)}</TableCell>
               </TableRow>
             </TableBody>
           </Table>
@@ -106,32 +127,32 @@ export const CalculationsBreakdown = ({
               <TableRow>
                 <TableCell className="font-medium">Annual License Costs</TableCell>
                 <TableCell className="text-right">
-                  {inputs.numberOfUsers} users × {formatCurrency(inputs.licenseCostPerUserPerMonth, inputs.currency)} × 12 months
+                  {inputs.numberOfUsers} users × {formatCurrency(convertMoneyString(inputs.licenseCostPerUserPerMonth), inputs.currency)} × 12 months
                 </TableCell>
                 <TableCell className="text-right font-semibold">
-                  {formatCurrency(results.totalAnnualCosts, inputs.currency)}
+                  {formatCurrency(convertMoney(results.totalAnnualCosts), inputs.currency)}
                 </TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">Training Costs (One-time)</TableCell>
                 <TableCell className="text-right">
-                  {inputs.numberOfUsers} users × {formatCurrency(inputs.trainingCostPerUser, inputs.currency)}
+                  {inputs.numberOfUsers} users × {formatCurrency(convertMoneyString(inputs.trainingCostPerUser), inputs.currency)}
                 </TableCell>
                 <TableCell className="text-right font-semibold">
-                  {formatCurrency(inputs.numberOfUsers * inputs.trainingCostPerUser, inputs.currency)}
+                  {formatCurrency(convertMoney(toNumber(inputs.numberOfUsers) * toNumber(inputs.trainingCostPerUser)), inputs.currency)}
                 </TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">Implementation Cost (One-time)</TableCell>
                 <TableCell className="text-right">-</TableCell>
                 <TableCell className="text-right font-semibold">
-                  {formatCurrency(inputs.implementationCost, inputs.currency)}
+                  {formatCurrency(convertMoneyString(inputs.implementationCost), inputs.currency)}
                 </TableCell>
               </TableRow>
               <TableRow className="font-bold bg-muted/50">
                 <TableCell>First Year Total Costs</TableCell>
                 <TableCell className="text-right">Annual + One-time Costs</TableCell>
-                <TableCell className="text-right">{formatCurrency(results.firstYearCosts, inputs.currency)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(convertMoney(results.firstYearCosts), inputs.currency)}</TableCell>
               </TableRow>
             </TableBody>
           </Table>
@@ -149,25 +170,25 @@ export const CalculationsBreakdown = ({
               <TableRow>
                 <TableCell className="font-medium">Year 1 Net Benefit</TableCell>
                 <TableCell className="text-right">
-                  {formatCurrency(results.totalAnnualSavings, inputs.currency)} - {formatCurrency(results.firstYearCosts, inputs.currency)}
+                  {formatCurrency(convertMoney(results.totalAnnualSavings), inputs.currency)} - {formatCurrency(convertMoney(results.firstYearCosts), inputs.currency)}
                 </TableCell>
                 <TableCell className="text-right font-semibold">
-                  {formatCurrency(results.netBenefitYear1, inputs.currency)}
+                  {formatCurrency(convertMoney(results.netBenefitYear1), inputs.currency)}
                 </TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">Ongoing Annual Net Benefit</TableCell>
                 <TableCell className="text-right">
-                  {formatCurrency(results.totalAnnualSavings, inputs.currency)} - {formatCurrency(results.totalAnnualCosts, inputs.currency)}
+                  {formatCurrency(convertMoney(results.totalAnnualSavings), inputs.currency)} - {formatCurrency(convertMoney(results.totalAnnualCosts), inputs.currency)}
                 </TableCell>
                 <TableCell className="text-right font-semibold">
-                  {formatCurrency(results.netBenefitOngoing, inputs.currency)}
+                  {formatCurrency(convertMoney(results.netBenefitOngoing), inputs.currency)}
                 </TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">Payback Period</TableCell>
                 <TableCell className="text-right">
-                  ({formatCurrency(results.firstYearCosts, inputs.currency)} / {formatCurrency(results.totalAnnualSavings, inputs.currency)}) × 12
+                  ({formatCurrency(convertMoney(results.firstYearCosts), inputs.currency)} / {formatCurrency(convertMoney(results.totalAnnualSavings), inputs.currency)}) × 12
                 </TableCell>
                 <TableCell className="text-right font-semibold">
                   {results.paybackMonths.toFixed(1)} months
@@ -176,7 +197,7 @@ export const CalculationsBreakdown = ({
               <TableRow>
                 <TableCell className="font-medium">Year 1 ROI</TableCell>
                 <TableCell className="text-right">
-                  ({formatCurrency(results.netBenefitYear1, inputs.currency)} / {formatCurrency(results.firstYearCosts, inputs.currency)}) × 100
+                  ({formatCurrency(convertMoney(results.netBenefitYear1), inputs.currency)} / {formatCurrency(convertMoney(results.firstYearCosts), inputs.currency)}) × 100
                 </TableCell>
                 <TableCell className="text-right font-semibold">
                   {results.roiYear1.toFixed(1)}%
@@ -185,19 +206,19 @@ export const CalculationsBreakdown = ({
               <TableRow>
                 <TableCell className="font-medium">3-Year Total Savings</TableCell>
                 <TableCell className="text-right">
-                  {formatCurrency(results.totalAnnualSavings, inputs.currency)} × 3 years
+                  {formatCurrency(convertMoney(results.totalAnnualSavings), inputs.currency)} × 3 years
                 </TableCell>
                 <TableCell className="text-right font-semibold">
-                  {formatCurrency(results.totalAnnualSavings * 3, inputs.currency)}
+                  {formatCurrency(convertMoney(results.totalAnnualSavings * 3), inputs.currency)}
                 </TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">3-Year Total Costs</TableCell>
                 <TableCell className="text-right">
-                  {formatCurrency(results.firstYearCosts, inputs.currency)} + ({formatCurrency(results.totalAnnualCosts, inputs.currency)} × 2)
+                  {formatCurrency(convertMoney(results.firstYearCosts), inputs.currency)} + ({formatCurrency(convertMoney(results.totalAnnualCosts), inputs.currency)} × 2)
                 </TableCell>
                 <TableCell className="text-right font-semibold">
-                  {formatCurrency(results.firstYearCosts + (results.totalAnnualCosts * 2), inputs.currency)}
+                  {formatCurrency(convertMoney(results.firstYearCosts + (results.totalAnnualCosts * 2)), inputs.currency)}
                 </TableCell>
               </TableRow>
               <TableRow className="font-bold bg-muted/50">

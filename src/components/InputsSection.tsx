@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Rates } from "@/utils/fx";
 import { convertFromSEK, convertToSEK, Currency } from "@/utils/fx";
 import { sanitizeIntInput, toNumber } from "@/utils/inputHelpers";
+import { getCompanySizeLabel } from "@/utils/pricingTiers";
 
 interface InputsSectionProps {
   inputs: ROIInputs;
@@ -19,7 +20,6 @@ export const InputsSection = ({ inputs, onInputChange, rates }: InputsSectionPro
   // Money fields that need currency conversion
   const moneyFields: Array<keyof ROIInputs> = [
     "hourlyRate",
-    "licenseCostPerUserPerMonth",
     "trainingCostPerUser",
     "implementationCost",
   ];
@@ -101,6 +101,24 @@ export const InputsSection = ({ inputs, onInputChange, rates }: InputsSectionPro
           </div>
 
           <div className="space-y-2">
+            <Label htmlFor="companySize">Company size</Label>
+            <Select
+              value={inputs.companySize}
+              onValueChange={(value) => onInputChange("companySize", value)}
+            >
+              <SelectTrigger id="companySize">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="DEP_LINE_LT_50">Dep./line (&lt; 50 employees)</SelectItem>
+                <SelectItem value="SMALL_LT_200">Small (&lt; 200 employees)</SelectItem>
+                <SelectItem value="MEDIUM_LT_500">Medium (&lt; 500 employees)</SelectItem>
+                <SelectItem value="LARGE_500_PLUS">Large (500+ employees)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
             <Label htmlFor="numberOfUsers">Number of Employees</Label>
             <Input
               id="numberOfUsers"
@@ -109,6 +127,9 @@ export const InputsSection = ({ inputs, onInputChange, rates }: InputsSectionPro
               value={inputs.numberOfUsers}
               onChange={(e) => handleNumericInputChange("numberOfUsers", e.target.value)}
             />
+            <p className="text-xs text-muted-foreground">
+              Defaults to the selected package threshold, but you can adjust.
+            </p>
           </div>
 
           <div className="space-y-2">
@@ -145,13 +166,21 @@ export const InputsSection = ({ inputs, onInputChange, rates }: InputsSectionPro
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="licenseCostPerUserPerMonth">License Cost per User / Month</Label>
+            <Label htmlFor="annualLicenseCost">License Cost ({currency}/year)</Label>
             <Input
-              id="licenseCostPerUserPerMonth"
+              id="annualLicenseCost"
               type="text"
               inputMode="numeric"
-              value={getDisplayValue("licenseCostPerUserPerMonth")}
-              onChange={(e) => handleMoneyInputChange("licenseCostPerUserPerMonth", e.target.value)}
+              value={(() => {
+                const sekValue = toNumber(inputs.annualLicenseCostBaseSEK);
+                if (currency === "SEK") {
+                  return sekValue.toString();
+                }
+                const converted = convertFromSEK(sekValue, currency, rates);
+                return converted.toString();
+              })()}
+              readOnly
+              disabled
             />
           </div>
 

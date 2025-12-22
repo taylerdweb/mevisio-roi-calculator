@@ -8,13 +8,18 @@ export interface UseCase {
   selected: boolean;
 }
 
+import type { CompanySize } from "@/utils/pricingTiers";
+
+export type { CompanySize } from "@/utils/pricingTiers";
+
 export interface ROIInputs {
   currency: string;
+  companySize: CompanySize;
   numberOfUsers: string;
   adoptionRate: string;
   hourlyRate: string;
   workingDaysPerYear: string;
-  licenseCostPerUserPerMonth: string;
+  annualLicenseCostBaseSEK: string;
   trainingCostPerUser: string;
   implementationCost: string;
   discountRate: string;

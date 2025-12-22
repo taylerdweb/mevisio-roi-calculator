@@ -50,11 +50,12 @@ export const calculateROI = (
   );
 
   const numberOfUsers = toNumber(inputs.numberOfUsers);
-  const licenseCostPerUserPerMonth = toNumber(inputs.licenseCostPerUserPerMonth);
+  const annualLicenseCostBaseSEK = toNumber(inputs.annualLicenseCostBaseSEK);
   const trainingCostPerUser = toNumber(inputs.trainingCostPerUser);
   const implementationCost = toNumber(inputs.implementationCost);
 
-  const annualLicenseCosts = numberOfUsers * licenseCostPerUserPerMonth * 12;
+  // License cost is company-level annual cost (stored in SEK base)
+  const annualLicenseCosts = annualLicenseCostBaseSEK;
   const totalAnnualCosts = annualLicenseCosts;
 
   const oneTimeCosts = 

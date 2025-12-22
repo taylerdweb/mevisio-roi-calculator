@@ -8,13 +8,20 @@ export interface UseCase {
   selected: boolean;
 }
 
+export type CompanySize =
+  | "DEP_LINE_LT_50"
+  | "SMALL_LT_200"
+  | "MEDIUM_LT_500"
+  | "LARGE_500_PLUS";
+
 export interface ROIInputs {
   currency: string;
+  companySize: CompanySize;
   numberOfUsers: string;
   adoptionRate: string;
   hourlyRate: string;
   workingDaysPerYear: string;
-  licenseCostPerUserPerMonth: string;
+  annualLicenseCost: string;
   trainingCostPerUser: string;
   implementationCost: string;
   discountRate: string;

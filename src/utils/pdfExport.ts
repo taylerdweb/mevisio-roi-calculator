@@ -78,7 +78,7 @@ export const generatePDF = async (
     ["Adoption Rate", `${inputs.adoptionRate}%`],
     ["Hourly Rate", formatCurrency(convertMoney(toNumber(inputs.hourlyRate)), inputs.currency)],
     ["Working Days per Year", inputs.workingDaysPerYear],
-    ["License Cost per User/Month", formatCurrency(convertMoney(toNumber(inputs.licenseCostPerUserPerMonth)), inputs.currency)],
+    ["License Cost (SEK/year)", formatCurrency(toNumber(inputs.annualLicenseCost), "SEK")],
     ["Training Cost per User", formatCurrency(convertMoney(toNumber(inputs.trainingCostPerUser)), inputs.currency)],
     ["Implementation Cost", formatCurrency(convertMoney(toNumber(inputs.implementationCost)), inputs.currency)],
   ];

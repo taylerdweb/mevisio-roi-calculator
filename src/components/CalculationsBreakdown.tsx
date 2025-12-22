@@ -66,7 +66,9 @@ export const CalculationsBreakdown = ({
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">License Cost per User per Month</TableCell>
-                <TableCell className="text-right">{formatCurrency(convertMoneyString(inputs.licenseCostPerUserPerMonth), inputs.currency)}</TableCell>
+                <TableCell className="text-right">
+                  {formatCurrency(toNumber(inputs.annualLicenseCost), "SEK")}
+                </TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">Training Cost per User</TableCell>
@@ -127,7 +129,7 @@ export const CalculationsBreakdown = ({
               <TableRow>
                 <TableCell className="font-medium">Annual License Costs</TableCell>
                 <TableCell className="text-right">
-                  {inputs.numberOfUsers} users × {formatCurrency(convertMoneyString(inputs.licenseCostPerUserPerMonth), inputs.currency)} × 12 months
+                  Package license cost
                 </TableCell>
                 <TableCell className="text-right font-semibold">
                   {formatCurrency(convertMoney(results.totalAnnualCosts), inputs.currency)}

@@ -5,6 +5,7 @@ import { calculateUseCaseSavings, formatCurrency } from "./roiCalculations";
 import { Rates } from "./fx";
 import { convertFromSEK, Currency } from "./fx";
 import { toNumber } from "./inputHelpers";
+import { getCompanySizeLabel } from "./pricingTiers";
 
 export const generatePDF = async (
   inputs: ROIInputs,
@@ -74,11 +75,12 @@ export const generatePDF = async (
 
   pdf.setFontSize(10);
   const assumptions = [
-    ["Number of Users", inputs.numberOfUsers],
+    ["Company Size", getCompanySizeLabel(inputs.companySize)],
+    ["Number of Employees", inputs.numberOfUsers],
     ["Adoption Rate", `${inputs.adoptionRate}%`],
     ["Hourly Rate", formatCurrency(convertMoney(toNumber(inputs.hourlyRate)), inputs.currency)],
     ["Working Days per Year", inputs.workingDaysPerYear],
-    ["License Cost per User/Month", formatCurrency(convertMoney(toNumber(inputs.licenseCostPerUserPerMonth)), inputs.currency)],
+    [`License Cost (${inputs.currency}/year)`, formatCurrency(convertMoney(toNumber(inputs.annualLicenseCostBaseSEK)), inputs.currency)],
     ["Training Cost per User", formatCurrency(convertMoney(toNumber(inputs.trainingCostPerUser)), inputs.currency)],
     ["Implementation Cost", formatCurrency(convertMoney(toNumber(inputs.implementationCost)), inputs.currency)],
   ];

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ROIInputs, UseCase } from "@/types/roi";
+import { ROIInputs, UseCase, CompanySize } from "@/types/roi";
 import { defaultUseCases } from "@/data/useCases";
 import { calculateROI } from "@/utils/roiCalculations";
 import { InputsSection } from "@/components/InputsSection";
@@ -8,18 +8,23 @@ import { ResultsSection } from "@/components/ResultsSection";
 import { CalculationsBreakdown } from "@/components/CalculationsBreakdown";
 import { ExportSection } from "@/components/ExportSection";
 import { useFxRates } from "@/hooks/useFxRates";
+import { getTierConfig } from "@/utils/pricingTiers";
 import mevisioLogo from "@/assets/mevisio-logo.png";
 
 const Index = () => {
   const { rates, loading: ratesLoading } = useFxRates();
   
+  const defaultCompanySize: CompanySize = "DEP_LINE_LT_50";
+  const defaultTier = getTierConfig(defaultCompanySize);
+  
   const [inputs, setInputs] = useState<ROIInputs>({
     currency: "SEK",
-    numberOfUsers: "1",
+    companySize: defaultCompanySize,
+    numberOfUsers: defaultTier.employeesDefault.toString(),
     adoptionRate: "70",
     hourlyRate: "600",
     workingDaysPerYear: "220",
-    licenseCostPerUserPerMonth: "350",
+    annualLicenseCostBaseSEK: defaultTier.annualLicenseCostSEK.toString(),
     trainingCostPerUser: "1200",
     implementationCost: "0",
     discountRate: "8",
@@ -28,10 +33,23 @@ const Index = () => {
   const [useCases, setUseCases] = useState<UseCase[]>(defaultUseCases);
 
   const handleInputChange = (field: keyof ROIInputs, value: string) => {
-    setInputs((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setInputs((prev) => {
+      // When company size changes, update tier-based values
+      if (field === "companySize") {
+        const tier = getTierConfig(value as CompanySize);
+        return {
+          ...prev,
+          companySize: value as CompanySize,
+          numberOfUsers: tier.employeesDefault.toString(),
+          annualLicenseCostBaseSEK: tier.annualLicenseCostSEK.toString(),
+        };
+      }
+
+      return {
+        ...prev,
+        [field]: value,
+      };
+    });
   };
 
   const handleUseCaseChange = (

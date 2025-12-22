@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Rates } from "@/utils/fx";
 import { convertFromSEK, Currency } from "@/utils/fx";
 import { toNumber } from "@/utils/inputHelpers";
+import { getCompanySizeLabel } from "@/utils/pricingTiers";
 
 interface CalculationsBreakdownProps {
   inputs: ROIInputs;
@@ -49,7 +50,11 @@ export const CalculationsBreakdown = ({
           <Table>
             <TableBody>
               <TableRow>
-                <TableCell className="font-medium">Number of Users (Employees)</TableCell>
+                <TableCell className="font-medium">Company Size</TableCell>
+                <TableCell className="text-right">{getCompanySizeLabel(inputs.companySize)}</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell className="font-medium">Number of Employees</TableCell>
                 <TableCell className="text-right">{inputs.numberOfUsers}</TableCell>
               </TableRow>
               <TableRow>
@@ -65,8 +70,10 @@ export const CalculationsBreakdown = ({
                 <TableCell className="text-right">{inputs.workingDaysPerYear}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell className="font-medium">License Cost per User per Month</TableCell>
-                <TableCell className="text-right">{formatCurrency(convertMoneyString(inputs.licenseCostPerUserPerMonth), inputs.currency)}</TableCell>
+                <TableCell className="font-medium">License Cost ({inputs.currency}/year)</TableCell>
+                <TableCell className="text-right">
+                  {formatCurrency(convertMoney(toNumber(inputs.annualLicenseCostBaseSEK)), inputs.currency)}
+                </TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-medium">Training Cost per User</TableCell>
@@ -127,7 +134,7 @@ export const CalculationsBreakdown = ({
               <TableRow>
                 <TableCell className="font-medium">Annual License Costs</TableCell>
                 <TableCell className="text-right">
-                  {inputs.numberOfUsers} users × {formatCurrency(convertMoneyString(inputs.licenseCostPerUserPerMonth), inputs.currency)} × 12 months
+                  Package license cost (company annual)
                 </TableCell>
                 <TableCell className="text-right font-semibold">
                   {formatCurrency(convertMoney(results.totalAnnualCosts), inputs.currency)}
